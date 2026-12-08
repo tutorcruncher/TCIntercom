@@ -1,7 +1,6 @@
 import logging
 import time
 from functools import cached_property
-from typing import Optional
 
 import logfire
 
@@ -11,7 +10,7 @@ logger = logging.getLogger('tc-intercom.mark_duplicate')
 
 
 class DuplicateContactChecks:
-    def __init__(self, keep_contact: Optional[dict], contact: dict):
+    def __init__(self, keep_contact: dict | None, contact: dict):
         self.keep_contact = keep_contact
         self.contact = contact
         self.email = contact.get('email')
@@ -89,13 +88,11 @@ def get_relevant_accounts(recently_active: list) -> tuple[list, list]:
         contact_checks = DuplicateContactChecks(contact=contact, keep_contact=keep_contact)
         if contact_checks.check_new_contact:
             keep_contacts[email] = contact
-        elif contact_checks.check_more_recent_not_duplicate:
-            mark_dupe_contacts.append(keep_contacts[email])
-            keep_contacts[email] = contact
-        elif contact_checks.check_more_recently_active:
-            mark_dupe_contacts.append(keep_contacts[email])
-            keep_contacts[email] = contact
-        elif contact_checks.check_created_at:
+        elif (
+            contact_checks.check_more_recent_not_duplicate
+            or contact_checks.check_more_recently_active
+            or contact_checks.check_created_at
+        ):
             mark_dupe_contacts.append(keep_contacts[email])
             keep_contacts[email] = contact
         else:
