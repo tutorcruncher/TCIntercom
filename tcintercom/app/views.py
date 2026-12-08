@@ -2,7 +2,6 @@ import hashlib
 import hmac
 import json
 import logging
-from typing import Optional
 
 import logfire
 import requests
@@ -31,7 +30,7 @@ async def validate_ic_webhook_signature(request: Request):
     ), 'Unable to validate signature.'
 
 
-def intercom_request(url: str, data: Optional[dict] = None, method: str = 'GET') -> Optional[dict]:
+def intercom_request(url: str, data: dict | None = None, method: str = 'GET') -> dict | None:
     """
     Makes a request to Intercom, takes the url, data and method to use when making the request.
     """
@@ -45,13 +44,13 @@ def intercom_request(url: str, data: Optional[dict] = None, method: str = 'GET')
         try:
             r = session.request(method, 'https://api.intercom.io' + url, json=data, headers=headers)
             r.raise_for_status()
-        except Exception as e:
-            logger.exception(e)
-            raise e
+        except Exception:
+            logger.exception('Intercom request failed: %s %s', method, url)
+            raise
         return r.json()
 
 
-async def async_intercom_request(url: str, data: Optional[dict] = None, method: str = 'GET') -> Optional[dict]:
+async def async_intercom_request(url: str, data: dict | None = None, method: str = 'GET') -> dict | None:
     """
     Asynchronous version of intercom_request
     """

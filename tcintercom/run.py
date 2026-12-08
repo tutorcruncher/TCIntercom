@@ -16,7 +16,7 @@ logger = logging.getLogger('tc-intercom.run')
 
 def web():
     setup_logging()
-    port = int(os.getenv('PORT', 8000))
+    port = int(os.getenv('PORT', '8000'))
     logger.info('starting uvicorn on port %d', port)
     uvicorn.run(create_app(), host='0.0.0.0', port=port)
 
