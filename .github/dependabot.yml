@@ -5,6 +5,10 @@ updates:
   schedule:
     interval: monthly
   open-pull-requests-limit: 10
+  ignore:
+  # arq (latest 0.28.0) requires redis<6, so newer redis majors can't resolve
+  - dependency-name: redis
+    versions: [">=6"]
   groups:
     python-packages:
       applies-to: version-updates
